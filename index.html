@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion de Présence</title>
+    <style>
+        /* Reset basique */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+
+        body {
+            background-color: #f5f6fa;
+        }
+
+        /* Containers */
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Menu latéral */
+        .sidebar {
+            width: 220px;
+            background-color: #007BFF;
+            color: white;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .sidebar button {
+            background: none;
+            border: none;
+            color: white;
+            padding: 10px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            text-align: left;
+            border-radius: 5px;
+            transition: background 0.2s;
+        }
+
+        .sidebar button:hover {
+            background-color: rgba(255,255,255,0.2);
+        }
+
+        /* Contenu principal */
+        .main-content {
+            flex-grow: 1;
+            padding: 30px;
+        }
+
+        /* Formulaires */
+        form {
+            background-color: white;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 400px;
+            margin: 50px auto;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        form h2 {
+            margin-bottom: 20px;
+            text-align: center;
+            color: #007BFF;
+        }
+
+        form input, form select {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+            border: 1px solid #ccc;
+        }
+
+        form button {
+            width: 100%;
+            padding: 10px;
+            border: none;
+            border-radius: 5px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        form button:hover {
+            background-color: #0056b3;
+        }
+
+        /* Tableaux */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table, th, td {
+            border: 1px solid #ddd;
+        }
+
+        th, td {
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #007BFF;
+            color: white;
+        }
+
+        /* Masquer les pages */
+        .page { display: none; }
+
+        .active { display: block; }
+    </style>
+</head>
+<body>
+    <!-- PAGE LOGIN -->
+    <div id="loginPage" class="page active">
+        <form id="loginForm">
+            <h2>Connexion</h2>
+            <input type="email" id="loginEmail" placeholder="Email" required>
+            <input type="password" id="loginPassword" placeholder="Mot de passe" required>
+            <select id="loginRole" required>
+                <option value="" disabled selected>Choisir le rôle</option>
+                <option value="admin">Administrateur</option>
+                <option value="teacher">Enseignant</option>
+            </select>
+            <button type="submit">Se connecter</button>
+            <p style="text-align:center;margin-top:10px;">Pas de compte ? <a href="#" onclick="showPage('registerPage')">S'inscrire</a></p>
+        </form>
+    </div>
+
+    <!-- PAGE INSCRIPTION -->
+    <div id="registerPage" class="page">
+        <form id="registerForm">
+            <h2>Inscription</h2>
+            <input type="text" id="registerName" placeholder="Nom complet" required>
+            <input type="email" id="registerEmail" placeholder="Email" required>
+            <input type="password" id="registerPassword" placeholder="Mot de passe" required>
+            <select id="registerRole" required>
+                <option value="" disabled selected>Choisir le rôle</option>
+                <option value="admin">Administrateur</option>
+                <option value="teacher">Enseignant</option>
+            </select>
+            <button type="submit">S'inscrire</button>
+            <p style="text-align:center;margin-top:10px;">Déjà inscrit ? <a href="#" onclick="showPage('loginPage')">Se connecter</a></p>
+        </form>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboardPage" class="page">
+        <div class="container">
+            <div class="sidebar">
+                <h2>Dashboard</h2>
+                <button onclick="showDashboardSection('homeSection')">Accueil</button>
+                <button onclick="showDashboardSection('historySection')">Historique</button>
+                <button onclick="showDashboardSection('manageSection')">Gestion</button>
+                <button onclick="logout()">Déconnexion</button>
+            </div>
+            <div class="main-content">
+                <!-- Home -->
+                <div id="homeSection">
+                    <h2>Bienvenue sur votre dashboard</h2>
+                    <p>Choisissez une option dans le menu à gauche.</p>
+                </div>
+
+                <!-- Historique -->
+                <div id="historySection" style="display:none;">
+                    <h2>Historique des présences</h2>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nom</th>
+                                <th>Rôle</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTableBody">
+                            <!-- Dynamique -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Gestion (ajouter étudiants / enseignants / cours) -->
+                <div id="manageSection" style="display:none;">
+                    <h2>Gestion</h2>
+                    <p>Fonctionnalités de gestion (ajout/modification/suppression) viendront ici.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Gestion des pages
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        // Gestion sections dashboard
+        function showDashboardSection(sectionId) {
+            document.querySelectorAll('.main-content > div').forEach(d => d.style.display = 'none');
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        // Stockage des utilisateurs
+        let users = JSON.parse(localStorage.getItem('users')) || [];
+        let history = JSON.parse(localStorage.getItem('history')) || [];
+
+        // Inscription
+        document.getElementById('registerForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const role = document.getElementById('registerRole').value;
+
+            if(users.some(u => u.email === email)) {
+                alert('Email déjà utilisé.');
+                return;
+            }
+
+            users.push({name, email, password, role});
+            localStorage.setItem('users', JSON.stringify(users));
+            alert('Inscription réussie !');
+            showPage('loginPage');
+        });
+
+        // Connexion
+        document.getElementById('loginForm').addEventListener('submit', function(e){
+            e.preventDefault();
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.getElementById('loginRole').value;
+
+            const user = users.find(u => u.email === email && u.password === password && u.role === role);
+            if(user) {
+                localStorage.setItem('currentUser', JSON.stringify(user));
+                showPage('dashboardPage');
+                loadHistory();
+            } else {
+                alert('Identifiants incorrects.');
+            }
+        });
+
+        // Déconnexion
+        function logout() {
+            localStorage.removeItem('currentUser');
+            showPage('loginPage');
+        }
+
+        // Historique (exemple simple)
+        function loadHistory() {
+            const tbody = document.getElementById('historyTableBody');
+            tbody.innerHTML = '';
+            history.forEach(h => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${h.name}</td><td>${h.role}</td><td>${h.date}</td><td>${h.status}</td>`;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Exemple: ajouter présence automatique pour test
+        if(!history.length) {
+            const today = new Date().toLocaleDateString();
+            users.forEach(u => {
+                history.push({name: u.name, role: u.role, date: today, status: 'Présent'});
+            });
+            localStorage.setItem('history', JSON.stringify(history));
+        }
+    </script>
+</body>
+</html>
